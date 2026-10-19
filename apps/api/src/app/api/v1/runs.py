@@ -1,18 +1,18 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from app.agent.graph import build_graph
 from app.agent.state import initial_state
 from app.db.models import AgentRun, ApprovalRequest, ToolEvent
-from app.db.session import create_sync_engine, get_session_factory
+from app.db.session import get_db_session, get_session_factory
 from app.models.adapter import ModelConfig
 from app.models.contracts import AgentRequest
 from app.models.openai_adapter import create_model_adapter
@@ -31,7 +31,7 @@ from app.tools.registry import (
 
 router = APIRouter(prefix="/api/v1/runs", tags=["runs"])
 
-
+# Auth dependency to check operator role
 def verify_operator_role(
     x_operator_role: Annotated[str | None, Header()] = None,
 ) -> str:
@@ -41,13 +41,6 @@ def verify_operator_role(
             detail="Forbidden: Operator role required via X-Operator-Role header",
         )
     return x_operator_role
-
-
-def get_db_session() -> Iterator[Session]:
-    engine = create_sync_engine()
-    factory = get_session_factory(engine)
-    with factory() as session:
-        yield session
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -61,7 +54,8 @@ async def submit_agent_run(
         thread_id = payload.thread_id or uuid.uuid4()
         started_at = datetime.now(UTC)
 
-        factory = get_session_factory(create_sync_engine())
+        bind = session.get_bind()
+        factory = get_session_factory(bind) if isinstance(bind, Engine) else get_session_factory()
         executor = ToolExecutor(factory)
         registry = ToolRegistry()
         registry.register(

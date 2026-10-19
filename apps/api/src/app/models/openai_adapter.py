@@ -71,10 +71,10 @@ class OpenAICompatibleAdapter(ModelAdapter):
             result.append(mapped)
         return result
 
-    def _map_tools(self, tools: list[dict[str, Any]] | None) -> list[dict[str, Any]] | None:
+    def _map_tools(self, tools: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
         if not tools:
-            return None
-        mapped = []
+            return []
+        mapped: list[dict[str, Any]] = []
         for tool in tools:
             if tool.get("type") == "function":
                 mapped.append({"type": "function", "function": tool.get("function", {})})
@@ -88,7 +88,7 @@ class OpenAICompatibleAdapter(ModelAdapter):
         self.validate_config()
         client = await self._get_client()
 
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.config.model,
             "messages": self._map_messages(messages),
             "temperature": self.config.temperature,

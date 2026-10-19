@@ -11,7 +11,7 @@ from sqlalchemy.engine import Engine
 from app.cache.redis_client import create_redis_client
 from app.cache.redis_client import ping_ready as redis_ping_ready
 from app.config import get_settings
-from app.db.session import create_sync_engine
+from app.db.session import get_engine
 from app.db.session import ping_ready as db_ping_ready
 
 router = APIRouter(tags=["health"])
@@ -33,7 +33,7 @@ class ReadinessResponse(BaseModel):
 
 
 def get_db_engine() -> Engine:
-    return create_sync_engine()
+    return get_engine()
 
 
 def get_redis() -> Redis:

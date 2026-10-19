@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
-from sqlalchemy.orm import Session
 
-from app.db.session import create_sync_engine, get_session_factory
+from app.db.session import get_db_session, get_session_factory
 from app.evals.evaluation_service import EvaluationService
+
+__all__ = ["get_db_session", "router"]
 from app.models.adapter import ModelConfig
 from app.models.openai_adapter import create_model_adapter
 from app.tools.executor import ToolExecutor
@@ -36,20 +36,12 @@ def verify_operator_role(
     return x_operator_role
 
 
-def get_db_session() -> Iterator[Session]:
-    engine = create_sync_engine()
-    factory = get_session_factory(engine)
-    with factory() as session:
-        yield session
-
-
 @router.post("/run")
 async def trigger_evaluation(
     _: str = Depends(verify_operator_role),  # noqa: B008
 ) -> dict[str, Any]:
     try:
-        engine = create_sync_engine()
-        factory = get_session_factory(engine)
+        factory = get_session_factory()
         executor = ToolExecutor(factory)
         registry = ToolRegistry()
         registry.register(

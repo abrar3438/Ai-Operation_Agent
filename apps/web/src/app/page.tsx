@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import AssistantPage from "./assistant/page";
 
 export default function Home() {
-  redirect("/assistant");
+  return <AssistantPage />;
 }

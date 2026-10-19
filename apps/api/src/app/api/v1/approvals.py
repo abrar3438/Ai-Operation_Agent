@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
 from datetime import UTC
 from typing import Annotated, Any
 
@@ -13,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.actions.executor import MockActionExecutor
 from app.db.models import ApprovalRequest, utcnow
 from app.db.repositories import decide_approval, record_tool_event
-from app.db.session import create_sync_engine, get_session_factory
+from app.db.session import get_db_session
 from app.models.contracts import ToolCallStatus, ToolResult
 
 router = APIRouter(prefix="/api/v1/approvals", tags=["approvals"])
@@ -40,13 +39,6 @@ def verify_operator_role(
             detail="Forbidden: Operator role required via X-Operator-Role header",
         )
     return x_operator_role
-
-
-def get_db_session() -> Iterator[Session]:
-    engine = create_sync_engine()
-    factory = get_session_factory(engine)
-    with factory() as session:
-        yield session
 
 
 @router.get("")

@@ -34,6 +34,8 @@ local-data/
 .tmp/
 .tmp-*/
 eval-results/
+apps/evals/reports/
+summary.txt
 !evals/README.md
 
 # IDE / OS
