@@ -123,7 +123,7 @@ Database configuration follows the project `.env.example` and `docker-compose.ym
 
 ## Test Coverage
 
-**125 tests passing** covering:
+**127 tests passing** covering:
 - Config, health, model adapter, contracts
 - All 7 tools (get_customer, get_order, search_database, search_documents, calculate, create_ticket, send_report)
 - LangGraph baseline workflow, state/memory, error handling
