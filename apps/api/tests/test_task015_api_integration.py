@@ -18,7 +18,7 @@ from tests.conftest import make_seeded_sqlite_session_factory  # noqa: E402
 @pytest.fixture
 def api_client():
     factory = make_seeded_sqlite_session_factory()
-    from app.api.v1 import approvals, evals, runs
+    from app.api.v1 import approvals, runs
 
     def _override_session():
         with factory() as session:
@@ -26,7 +26,6 @@ def api_client():
 
     app.dependency_overrides[approvals.get_db_session] = _override_session
     app.dependency_overrides[runs.get_db_session] = _override_session
-    app.dependency_overrides[evals.get_db_session] = _override_session
 
     client = TestClient(app)
     yield client, factory

@@ -33,29 +33,3 @@ class FakeModelAdapter(ModelAdapter):
 
     def set_responses(self, responses: list[ModelResponse]) -> None:
         self.responses = responses
-
-
-class FakeModelAdapterWithToolCalls(FakeModelAdapter):
-    def __init__(self, tool_name: str, arguments: dict[str, Any], call_id: str = "call_123"):
-        super().__init__()
-        self.tool_name = tool_name
-        self.arguments = arguments
-        self.call_id = call_id
-
-    async def chat(
-        self, messages: list[ModelMessage], tools: list[dict[str, Any]] | None = None
-    ) -> ModelResponse:
-        self.call_count += 1
-        from app.models.adapter import ToolCall
-
-        return ModelResponse(
-            content=None,
-            tool_calls=[
-                ToolCall(
-                    id=self.call_id,
-                    type="function",
-                    function={"name": self.tool_name, "arguments": self.arguments},
-                )
-            ],
-            finish_reason="tool_calls",
-        )

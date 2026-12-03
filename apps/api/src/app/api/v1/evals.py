@@ -5,10 +5,10 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from app.db.session import get_db_session, get_session_factory
+from app.db.session import get_session_factory
 from app.evals.evaluation_service import EvaluationService
 
-__all__ = ["get_db_session", "router"]
+__all__ = ["router"]
 from app.models.adapter import ModelConfig
 from app.models.openai_adapter import create_model_adapter
 from app.tools.executor import ToolExecutor

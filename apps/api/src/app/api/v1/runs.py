@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
@@ -28,6 +29,8 @@ from app.tools.registry import (
     ToolDefinition,
     ToolRegistry,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/runs", tags=["runs"])
 
@@ -110,7 +113,10 @@ async def submit_agent_run(
         result = await graph.ainvoke(state.model_dump())
         finished_at = datetime.now(UTC)
 
-        term_status = result.get("terminal_status", "succeeded")
+        term_status = result.get("terminal_status")
+        if term_status is None:
+            logger.warning(f"Run {run_id} completed without an explicit terminal status")
+            term_status = "failed"
         final_answer = result.get("final_answer")
 
         # Persist run record

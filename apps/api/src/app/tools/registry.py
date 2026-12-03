@@ -143,5 +143,3 @@ class SendReportArgs(BaseModel):
 
 # Sentinel for “no more tools needed” is handled by returning final_answer directly
 # from the model adapter (content + no tool_calls).
-
-REGISTRY = ToolRegistry()

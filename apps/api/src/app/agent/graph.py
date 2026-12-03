@@ -83,7 +83,7 @@ def build_graph(model, executor, registry, checkpointer=None):  # type: ignore[n
 
 def run_config_for_thread(thread_id: str) -> dict[str, dict[str, str]]:
     """Runnable config carrying run identity across pause/resume."""
-    return {"configurable": {"thread_id": str(thread_id)}}
+    return {"configurable": {"thread_id": thread_id}}
 
 
 def extract_persisted_identity(stored: dict) -> dict[str, str | None]:

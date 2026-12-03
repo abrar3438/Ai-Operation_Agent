@@ -15,12 +15,6 @@ RUN_STATUSES = {"queued", "running", "waiting_approval", "succeeded", "failed", 
 ACTION_TYPES = {"create_ticket", "send_report"}
 
 
-def validate_status(value: str, allowed: set[str], field: str) -> str:
-    if value not in allowed:
-        raise ValueError(f"Invalid {field} status: {value!r}")
-    return value
-
-
 def get_customer(session: Session, customer_id: str) -> models.Customer | None:
     return session.scalar(select(models.Customer).where(models.Customer.customer_id == customer_id))
 
